@@ -96,6 +96,10 @@ test('token IDs run from 1 to 6666 in every ID input', () => {
   assert.deepEqual(tokenRange(v6), [1n, 6666n]);
   assert.deepEqual(tokenRange(null), [1n, 6666n]);
   assert.deepEqual(refundIds('1, 2\n6666'), [1n, 2n, 6666n]);
+  assert.deepEqual(refundIds('1-50'), Array.from({ length: 50 }, (_, i) => BigInt(i + 1)));
+  assert.deepEqual(refundIds('617–666'), Array.from({ length: 50 }, (_, i) => BigInt(i + 617)));
+  assert.deepEqual(refundIds('5, 7-9'), [5n, 7n, 8n, 9n]);
+  for (const value of ['1-51', '10-5', '1-3, 2', '0-3', '6660-6667']) assert.throws(() => refundIds(value));
   for (const value of ['', '1,1', '1e2', '-1', '0', '6667', Array.from({ length: 51 }, (_, i) => i + 1).join(',')]) assert.throws(() => refundIds(value));
 });
 test('keep-or-refund lists are unique across both lists and capped at 50', () => {

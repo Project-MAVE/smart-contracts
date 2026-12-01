@@ -106,7 +106,14 @@ export function friendlyError(error) {
 }
 
 export function refundIds(value, maximum = 6666n, minimum = 1n) {
-  const ids = String(value).trim().split(/[\s,;]+/).map(value => unsigned(value, maximum, minimum));
+  const ids = String(value).trim().split(/[\s,;]+/).flatMap(part => {
+    const range = /^(\d+)\s*[-–]\s*(\d+)$/.exec(part);
+    if (!range) return [unsigned(part, maximum, minimum)];
+    const from = unsigned(range[1], maximum, minimum);
+    const to = unsigned(range[2], maximum, minimum);
+    if (to < from || to - from >= 50n) throw new Error('Enter 1–50 unique token IDs.');
+    return Array.from({ length: Number(to - from) + 1 }, (_, i) => from + BigInt(i));
+  });
   if (!ids.length || ids.length > 50 || new Set(ids.map(String)).size !== ids.length) throw new Error('Enter 1–50 unique token IDs.');
   return ids;
 }
